@@ -43,6 +43,7 @@
       filters: 'Фільтри', condition: 'Стан', showN: 'Показати {n}', resetAll: 'Скинути все',
       stats: 'Статистика колекції', statSets: 'Наборів', statPieces: 'Деталей у наборах', statFigsSeparate: 'Мініфігурок окремо', statFigsInSets: 'Мініфігурок у наборах', statFigsTotal: 'Мініфігурок разом', statValue: 'Вартість колекції', colSets: 'Набори', colFigs: 'Мініфігурки', colTotal: 'Разом', noPriceN: 'без ціни: {n}', statsNote: 'Сума цін з таблиці (колонки Price on BrickLink / BrickOwl), дані оновлюються разом із каталогом.',
       cmfGuide: 'CMF Guide', cmfAll: 'Усі серії', cmfCollected: 'Зібрано {n} з {t}', cmfHave: 'Є', cmfMissing: 'Немає', cmfNotOwned: 'Немає в колекції', cmfEmpty: 'Гайд ще не заповнено.', cmfNone: 'Нічого не знайдено.', cmfFigs: ['фігурка', 'фігурки', 'фігурок'],
+      cmfPopupTitle: 'Немає в колекції', cmfPopupText: 'Цієї фігурки немає у вашій колекції. Хочете переглянути її на BrickLink або BrickOwl?', cmfPopupHaveText: 'Фігурка позначена як «є», але її ще немає в списку наборів. Переглянути на BrickLink або BrickOwl?',
       allFigs: 'Усі мініфігурки', figNo: 'Мініфігурка №', figs: ['мініфігурка', 'мініфігурки', 'мініфігурок'], cond_used: 'Вживаний',
     },
     en: {
@@ -72,6 +73,7 @@
       filters: 'Filters', condition: 'Condition', showN: 'Show {n}', resetAll: 'Reset all',
       stats: 'Collection stats', statSets: 'Sets', statPieces: 'Pieces in sets', statFigsSeparate: 'Separate minifigures', statFigsInSets: 'Minifigures in sets', statFigsTotal: 'Minifigures total', statValue: 'Collection value', colSets: 'Sets', colFigs: 'Minifigures', colTotal: 'Total', noPriceN: 'no price: {n}', statsNote: 'Sum of prices from the sheet (Price on BrickLink / BrickOwl columns), updated together with the catalog.',
       cmfGuide: 'CMF Guide', cmfAll: 'All series', cmfCollected: 'Collected {n} of {t}', cmfHave: 'Have', cmfMissing: 'Missing', cmfNotOwned: 'Not in the collection', cmfEmpty: 'The guide is empty yet.', cmfNone: 'Nothing found.', cmfFigs: ['figure', 'figures'],
+      cmfPopupTitle: 'Not in the collection', cmfPopupText: 'This figure is not in your collection. Want to look at it on BrickLink or BrickOwl?', cmfPopupHaveText: 'This figure is marked as owned but is not in the sets list yet. Look at it on BrickLink or BrickOwl?',
       allFigs: 'All minifigures', figNo: 'Minifigure #', figs: ['minifigure', 'minifigures'], cond_used: 'Used',
     },
     ru: {
@@ -101,6 +103,7 @@
       filters: 'Фильтры', condition: 'Состояние', showN: 'Показать {n}', resetAll: 'Сбросить всё',
       stats: 'Статистика коллекции', statSets: 'Наборов', statPieces: 'Деталей в наборах', statFigsSeparate: 'Минифигурок отдельно', statFigsInSets: 'Минифигурок в наборах', statFigsTotal: 'Минифигурок всего', statValue: 'Стоимость коллекции', colSets: 'Наборы', colFigs: 'Минифигурки', colTotal: 'Итого', noPriceN: 'без цены: {n}', statsNote: 'Сумма цен из таблицы (колонки Price on BrickLink / BrickOwl), данные обновляются вместе с каталогом.',
       cmfGuide: 'CMF Guide', cmfAll: 'Все серии', cmfCollected: 'Собрано {n} из {t}', cmfHave: 'Есть', cmfMissing: 'Нет', cmfNotOwned: 'Нет в коллекции', cmfEmpty: 'Гайд ещё не заполнен.', cmfNone: 'Ничего не найдено.', cmfFigs: ['фигурка', 'фигурки', 'фигурок'],
+      cmfPopupTitle: 'Нет в коллекции', cmfPopupText: 'Этой фигурки нет в вашей коллекции. Хотите посмотреть её на BrickLink или BrickOwl?', cmfPopupHaveText: 'Фигурка отмечена как «есть», но её ещё нет в списке наборов. Посмотреть на BrickLink или BrickOwl?',
       allFigs: 'Все минифигурки', figNo: 'Минифигурка №', figs: ['минифигурка', 'минифигурки', 'минифигурок'], cond_used: 'Б/у',
     },
   };
@@ -826,7 +829,7 @@
       <div class="cmf-fig__meta"><span>${esc(f.year || '—')}</span><b>${price != null ? esc(money(price)) : '—'}</b></div>`;
     return set
       ? `<a class="${cls}" href="${setHref(set.uid)}" title="${esc(f.name)}">${inner}</a>`
-      : `<div class="${cls}" title="${esc(f.name + (f.have ? '' : ' — ' + t('cmfNotOwned')))}">${inner}</div>`;
+      : `<div class="${cls} cmf-fig--pop" role="button" tabindex="0" data-fig="${f.i}" title="${esc(f.name + (f.have ? '' : ' — ' + t('cmfNotOwned')))}">${inner}</div>`;
   }
 
   function renderCmf(series, keepScroll) {
@@ -859,6 +862,50 @@
       }).join('') : `<div class="empty">${esc(t('cmfNone'))}</div>`}`;
     if (!keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
+
+  /* Попап для фигурки, которой нет в «Lego sets»: ссылки и цены BrickLink / BrickOwl */
+  const figModal = $('#figModal');
+  const figModalBody = $('#figModalBody');
+  let figModalI = null;
+  function renderFigModal() {
+    const f = state.cmf.find((x) => x.i === figModalI);
+    if (!f) return;
+    $('#figModalTitle').textContent = t('cmfPopupTitle');
+    const boLink = f.boLink || ('https://www.brickowl.com/search/catalog?query=' + encodeURIComponent(f.name));
+    figModalBody.innerHTML = `
+      <div class="fig-pop">
+        <div class="fig-pop__img"><img src="${esc(f.photo || PLACEHOLDER)}" alt="${esc(f.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER}'"></div>
+        <div>
+          <h3 class="fig-pop__name">${esc(f.name)}</h3>
+          <div class="fig-pop__meta">${esc(f.id)} · ${esc(f.series)}${f.year ? ' · ' + esc(f.year) : ''}</div>
+        </div>
+      </div>
+      <p class="fig-pop__text">${esc(t(f.have ? 'cmfPopupHaveText' : 'cmfPopupText'))}</p>
+      <div class="markets">
+        ${marketHtml('bl', 'BrickLink', f.blLink, f.blPrice)}
+        ${marketHtml('bo', 'BrickOwl', boLink, f.boPrice)}
+      </div>`;
+  }
+  const figModalOpen = () => !figModal.hidden;
+  function openFigModal(i) {
+    figModalI = i;
+    renderFigModal();
+    figModal.hidden = false;
+    document.body.classList.add('no-scroll');
+    $('#figModalClose').focus();
+  }
+  function closeFigModal() {
+    if (!figModalOpen()) return;
+    figModal.hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+  $('#figModalClose').addEventListener('click', closeFigModal);
+  figModal.addEventListener('click', (e) => { if (e.target === figModal) closeFigModal(); });
+  content.addEventListener('click', (e) => { const el = e.target.closest('[data-fig]'); if (el) openFigModal(+el.dataset.fig); });
+  content.addEventListener('keydown', (e) => {
+    const el = e.target.closest && e.target.closest('[data-fig]');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFigModal(+el.dataset.fig); }
+  });
 
   /* ---------- Drawer (мобильное окно фильтров) ---------- */
   const condPanelEl = $('#condPanel');
@@ -1193,6 +1240,7 @@
   document.addEventListener('keydown', (e) => {
     if (lightbox.key(e)) return;
     if (statsOpen()) { if (e.key === 'Escape') closeStats(); return; }
+    if (figModalOpen()) { if (e.key === 'Escape') closeFigModal(); return; }
     if (e.key === 'Escape') closeSidebar();
     if (keyHandler && parseHash().view === 'set') keyHandler(e);
   });
@@ -1315,11 +1363,12 @@
     route({ keepScroll: true, refresh: true });
     renderSync(state.syncMsg || undefined);
     if (statsOpen()) renderStats();
+    if (figModalOpen()) renderFigModal();
   });
 
   /* ---------- Start ---------- */
   applyStaticTexts();
-  window.addEventListener('hashchange', () => { keyHandler = null; lightbox.close(); route(); });
+  window.addEventListener('hashchange', () => { keyHandler = null; lightbox.close(); closeFigModal(); route(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && Date.now() - state.loadedAt > CONFIG.focusRefreshMs) load({ silent: true });
   });

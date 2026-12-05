@@ -167,6 +167,18 @@ img { display: block; }
 .stats-table tfoot td { font-weight: 900; border-bottom: 0; border-top: 2px solid var(--ink); }
 .stats-table small { display: block; color: var(--muted); font-weight: 600; font-size: 11px; }
 .stats-note { margin: 0; color: var(--muted); font-size: 12px; }
+/* Попап «нет в коллекции» для фигурки из CMF Guide */
+.modal__box--fig { width: min(460px, 100%); }
+.fig-pop { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; }
+.fig-pop__img { aspect-ratio: 1 / 1; background: #fff; border-radius: 10px; border: 1px solid var(--line); position: relative; }
+.fig-pop__img img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
+.fig-pop__name { margin: 0 0 4px; font-size: 18px; font-weight: 900; }
+.fig-pop__meta { color: var(--muted); font-size: 13px; }
+.fig-pop__text { margin: 0; }
+.cmf-fig--pop { cursor: pointer; }
+.cmf-fig--pop:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.cmf-fig--pop:focus-visible, .cmf-fig--link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
 @media (max-width: 640px) {
   .stats-btn { order: 1; margin-left: auto; width: 30px; height: 30px; }
   .stat__value { font-size: 22px; }
