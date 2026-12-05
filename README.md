@@ -52,6 +52,12 @@
 предложений; валюта — UAH (как в настройках BrickLink). Пишутся колонки `Link to BrickLink`,
 `Price on BrickLink` и `Date of update`.
 
+## CMF Guide
+
+Лист «CMF Guide» — все коллекционные минифигурки (59 серий, по https://minifigcollector.com/guide/), ID — номер BrickLink (`col01-1`).
+На сайте: блок «CMF Guide» в боковой панели и страница `#/cmf` (или `#/cmf/<серия>`). «Do I have it?» = Yes — цветное фото, No — ч/б;
+плитка открывает карточку набора, если такой ID есть в листе «Lego sets». API отдаёт лист в поле `cmf`.
+
 ## Скилл обновления коллекции
 
 `.claude/skills/lego-collection-update/SKILL.md` — инструкция для Claude: обновить цены BrickLink/BrickOwl

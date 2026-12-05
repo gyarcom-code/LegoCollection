@@ -23,12 +23,14 @@ description: Обновить цены BrickLink/BrickOwl в таблице Lego
 | Lego sets | 786177254 | Set ID (например `76389`) |
 | Lego Minifigures | 656934717 | Minifigure ID = **BOID BrickOwl** (например `690481`) |
 | Parts | 1295143301 | Set ID + Part ID |
+| CMF Guide | (по имени листа) | ID = номер **BrickLink** коллекционной фигурки (`col01-1`, `coltlm-3`, `char04-5`, `vidbm02-9`, `colf1rc-1`…) |
 
 Колонки ищутся **по заголовку** (без учёта регистра/пробелов), не по позиции.
 
 - Наборы: Set ID, Set Name, Condition, Category/Seria, Main Photo, Photos ;, Creation Date, Link to BrickLink, Price on BrickLink, Link to BrickOwl, Price on BrickOwl, Date of update, Pcs, Minifigures in set, Instruction, Box, Comment.
 - Минифигурки: Minifigure ID, Minifigure Name, Condition, Purchase Price, Course $, $, Date of Purchase, Category/Seria, Main Photo, Photos ;, Creation Date, Link to BrickLink, Price on BrickLink, Link to BrickOwl, Price on BrickOwl, Date of update, Comment.
 - Parts: Set ID, Part ID, Name, Image Link, Quantity, Availability, Comment.
+- CMF Guide: ID, Do I have it?, Name, Series, Photo, Creation Date, Link to BrickLink, Price on BrickLink, Link to BrickOwl, Price on BrickOwl, Date of update.
 
 **Никогда не трогать колонки пользователя:** Condition, Purchase Price, Course $, $, Date of Purchase, Instruction, Box, Comment, Availability (кроме начального «Да» для новых деталей). Лист «0Lego used» не трогать, если не просят.
 
@@ -63,6 +65,15 @@ description: Обновить цены BrickLink/BrickOwl в таблице Lego
    - BrickOwl: имя детали в Parts уже содержит цвет («LEGO Dark Bluish Gray Brick 1 x 2») — поиск `/search/catalog?query=<Part ID>`, выбрать результат с тем же цветом/именем, цена через `/ajax/price/<itemId>` (как для наборов).
    - BrickLink: `catalogPG.asp?P=<Part ID>&ColorID=<BL color id>`; ID цвета — по имени цвета из таблицы https://www.bricklink.com/catalogColors.asp. Минифигурка из набора — `M=<id>`.
 5. Цена набора = Used-цена набора − Σ(цена детали × количество), не ниже 0, округлить до 2 знаков. В итоговом сообщении показать расчёт по каждому такому набору (комментарий в таблицу не писать).
+
+### CMF Guide (коллекционные минифигурки)
+
+- Источник списка — https://minifigcollector.com/guide/ (59 серий, порядок и названия как в гайде). Apps Script может читать этот сайт сам (`UrlFetchApp`), BrickLink — нет (405).
+- Номер в гайде (`8683-1` = серия LEGO 8683, позиция 1) — это номер **BrickOwl** (`/catalog/lego-tribal-hunter-set-8683-1`). На BrickLink `8683-1` — случайный пакетик, а конкретная фигурка — `col01-1`. В колонку ID пишем BrickLink-номер; сопоставление по имени внутри серии через инвентарь `catalogItemInv.asp?S=<номер серии>-2` (имена в гайде бывают с опечатками и другими формулировками — сравнивать по сходству и проверять глазами).
+- Photo: `https://img.bricklink.com/ItemImage/SN/0/<ID>.png` (фигурка с подставкой и аксессуарами на белом фоне, как в гайде).
+- Цены в гайде — всегда **New** (рыночный ориентир для фигурок, которых ещё нет). Фигурка, которая есть у пользователя, заводится в «Lego sets» с тем же ID (`col01-1`) и считается по своему состоянию.
+- Do I have it?: ведёт пользователь (Yes/No). На сайте Yes — цветное фото, No — ч/б (цветное при наведении); карточка открывается, только если ID есть в «Lego sets».
+- BrickOwl: поиск `/search/catalog?query=<номер гайда>` → ссылка `…-set-<номер>`; `item_id` для `/ajax/price/<item_id>` берётся из HTML страницы товара (`"item_id":"16458"`), это не BOID из `data-boid`.
 
 ## Источники данных и фото
 
