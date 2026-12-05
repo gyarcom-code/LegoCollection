@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lego Collection — каталог</title>
   <meta name="description" content="Lego Collection">
-  <meta name="build" content="20261205104525">
+  <meta name="build" content="20261205105354">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='18' width='56' height='40' rx='6' fill='%23ffd400'/><rect x='12' y='8' width='14' height='12' rx='3' fill='%23ffd400'/><rect x='38' y='8' width='14' height='12' rx='3' fill='%23ffd400'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261205104525">
+  <link rel="stylesheet" href="styles.css?v=20261205105354">
 </head>
 <body>
   <header class="topbar">
@@ -55,6 +55,7 @@
         <h2 data-i18n="filters">Фільтри</h2>
         <button class="sidebar__close" id="treeClose" type="button" data-i18n-aria="close">×</button>
       </div>
+      <section id="cmfPanel" class="panel cmf-panel" hidden></section>
       <section class="panel panel--cats">
         <div class="panel__head">
           <button class="block-toggle" id="catsToggle" type="button" aria-expanded="true" aria-controls="tree">
@@ -64,7 +65,6 @@
         </div>
         <nav id="tree" class="tree"></nav>
       </section>
-      <section id="cmfPanel" class="panel cmf-panel" hidden></section>
       <section id="years" class="panel years"></section>
       <section id="condPanel" class="panel cond-panel"></section>
       <div class="sync" id="sync"></div>
@@ -120,6 +120,6 @@
         .catch(function () {});
     })();
   </script>
-  <script src="app.js?v=20261205104525"></script>
+  <script src="app.js?v=20261205105354"></script>
 </body>
 </html>

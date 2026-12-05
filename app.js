@@ -514,6 +514,7 @@
     const restore = !refresh && (prevView === 'set' || prevView === 'fig') && scrollMemo[hash] != null;
     sidebar.classList.toggle('sidebar--cmf', r.view === 'cmf');
     if (r.view === 'cmf') {
+      if (state.collapsed.cmf !== false) { setCollapsed('cmf', false); renderCmfPanel(); }
       lastListHash = hash;
       renderCmf(r.series, keepScroll || restore);
       markActive('', '__none__', false);
@@ -779,19 +780,19 @@
   function renderCmfPanel() {
     cmfPanelEl.hidden = !state.cmf.length;
     if (!state.cmf.length) { cmfPanelEl.innerHTML = ''; return; }
-    const open = !state.collapsed.cmf;
+    const open = state.collapsed.cmf === false; // по умолчанию свёрнут
     const have = state.cmf.filter((f) => f.have).length;
     cmfPanelEl.classList.toggle('cmf-panel--open', open);
     cmfPanelEl.innerHTML = `
       <div class="panel__head">
         <button type="button" class="block-toggle" id="cmfToggle" aria-expanded="${open}">
-          <h2>${esc(t('cmfGuide'))} <span class="cmf-panel__count">${have}/${state.cmf.length}</span></h2>${CHEV}
+          <h2>${esc(t('cmfGuide'))} <span class="cmf-panel__count">(${have}/${state.cmf.length})</span></h2>${CHEV}
         </button>
       </div>
       <nav class="tree cmf-panel__body">
         <ul>
-          <li><div class="tree__row tree__all"><a class="tree__link" href="${cmfHref('')}" data-cmf=""><span>${esc(t('cmfAll'))}</span><span class="tree__count">${have}/${state.cmf.length}</span></a></div></li>
-          ${cmfSeriesList().map(([s, list]) => `<li><div class="tree__row tree__all"><a class="tree__link" href="${cmfHref(s)}" data-cmf="${esc(s)}"><span>${esc(s)}</span><span class="tree__count">${list.filter((f) => f.have).length}/${list.length}</span></a></div></li>`).join('')}
+          <li><div class="tree__row tree__all"><a class="tree__link" href="${cmfHref('')}" data-cmf=""><span>${esc(t('cmfAll'))}</span><span class="tree__count">(${have}/${state.cmf.length})</span></a></div></li>
+          ${cmfSeriesList().map(([s, list]) => `<li><div class="tree__row tree__all"><a class="tree__link" href="${cmfHref(s)}" data-cmf="${esc(s)}"><span>${esc(s)}</span><span class="tree__count">(${list.filter((f) => f.have).length}/${list.length})</span></a></div></li>`).join('')}
         </ul>
       </nav>`;
     const r = parseHash();
@@ -806,10 +807,12 @@
   cmfPanelEl.addEventListener('click', (e) => {
     const tg = e.target.closest('#cmfToggle');
     if (tg) {
+      // открыть блок = показать гайд (все серии); повторный клик сворачивает
       const open = tg.getAttribute('aria-expanded') !== 'true';
       setCollapsed('cmf', !open);
       tg.setAttribute('aria-expanded', String(open));
       cmfPanelEl.classList.toggle('cmf-panel--open', open);
+      if (open && parseHash().view !== 'cmf') location.hash = cmfHref('');
       return;
     }
     if (e.target.closest('[data-cmf]')) closeSidebar();
