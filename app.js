@@ -852,7 +852,7 @@
       </div>
       <div class="filters">
         ${chip('', t('all'), base.length, '')}
-        ${chip('have', '✓ ' + t('cmfHave'), base.filter((f) => f.have).length, 'new')}
+        ${chip('have', t('cmfHave'), base.filter((f) => f.have).length, 'new')}
         ${chip('missing', t('cmfMissing'), base.filter((f) => !f.have).length, 'other')}
       </div>
       ${!series ? `<div class="cmf-index">${all.map(([s, l]) => `<a href="${cmfHref(s)}" class="cmf-index__item">${esc(s)} <span>${l.filter((f) => f.have).length}/${l.length}</span></a>`).join('')}</div>` : ''}
