@@ -102,13 +102,6 @@ img { display: block; }
 .lang select:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--blue); }
 
 /* ---------- CMF Guide: страница ---------- */
-.cmf-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 22px; }
-.cmf-index__item {
-  display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px;
-  background: var(--card); box-shadow: var(--shadow); text-decoration: none; color: var(--ink-2); font-size: 13px; font-weight: 700;
-}
-.cmf-index__item span { color: var(--muted); font-weight: 600; }
-.cmf-index__item:hover { background: var(--yellow); color: var(--ink); }
 .cmf-series { margin: 0 0 28px; }
 .cmf-series__title {
   display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; padding-bottom: 8px;
@@ -132,7 +125,8 @@ img { display: block; }
 .cmf-fig--off:hover .cmf-fig__img img { filter: none; opacity: 1; }
 .cmf-fig--have { box-shadow: 0 0 0 3px var(--yellow), var(--shadow); }
 .cmf-fig__name { padding: 8px 10px 2px; font-size: 13px; font-weight: 800; line-height: 1.25; }
-.cmf-fig__meta { display: flex; justify-content: space-between; gap: 6px; margin-top: auto; padding: 4px 10px 10px; font-size: 12px; color: var(--muted); }
+.cmf-fig__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: auto; padding: 4px 10px 10px; font-size: 12px; color: var(--muted); }
+.cmf-fig__id { padding: 0 10px; font-size: 11px; color: var(--muted); }
 .cmf-fig__meta b { color: var(--ink); white-space: nowrap; }
 @media (max-width: 640px) {
   .cmf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -208,7 +202,7 @@ img { display: block; }
 .block-toggle .chev { width: 14px; height: 14px; fill: currentColor; transition: transform .2s; flex-shrink: 0; }
 .block-toggle[aria-expanded="false"] .chev { transform: rotate(-90deg); }
 .block-toggle:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; border-radius: 4px; }
-.sidebar.cats-collapsed .tree { display: none; }
+.sidebar.cats-collapsed #tree { display: none; }
 .block-toggle h2 { min-width: 0; }
 .sidebar__close { display: none; background: none; border: 0; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
 .tree { padding: 8px 0; }
