@@ -101,6 +101,44 @@ img { display: block; }
 }
 .lang select:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--blue); }
 
+/* ---------- CMF Guide: страница ---------- */
+.cmf-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 22px; }
+.cmf-index__item {
+  display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px;
+  background: var(--card); box-shadow: var(--shadow); text-decoration: none; color: var(--ink-2); font-size: 13px; font-weight: 700;
+}
+.cmf-index__item span { color: var(--muted); font-weight: 600; }
+.cmf-index__item:hover { background: var(--yellow); color: var(--ink); }
+.cmf-series { margin: 0 0 28px; }
+.cmf-series__title {
+  display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; padding-bottom: 8px;
+  border-bottom: 3px solid var(--ink); font-size: 20px; font-weight: 900;
+}
+.cmf-series__title a { color: inherit; text-decoration: none; }
+.cmf-series__title a:hover { color: var(--blue); }
+.cmf-series__meta { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 700; }
+.cmf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.cmf-fig {
+  display: flex; flex-direction: column; background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; color: var(--ink); text-decoration: none; cursor: default;
+  transition: transform .15s, box-shadow .15s;
+}
+.cmf-fig--link { cursor: pointer; }
+.cmf-fig--link:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.cmf-fig__img { aspect-ratio: 1 / 1; background: #fff; display: grid; place-items: center; padding: 8px; }
+.cmf-fig__img img { width: 100%; height: 100%; object-fit: contain; transition: filter .2s, opacity .2s; }
+/* нет в коллекции — чёрно-белая, при наведении цветная */
+.cmf-fig--off .cmf-fig__img img { filter: grayscale(1); opacity: .75; }
+.cmf-fig--off:hover .cmf-fig__img img { filter: none; opacity: 1; }
+.cmf-fig--have { box-shadow: 0 0 0 3px var(--yellow), var(--shadow); }
+.cmf-fig__name { padding: 8px 10px 2px; font-size: 13px; font-weight: 800; line-height: 1.25; }
+.cmf-fig__meta { display: flex; justify-content: space-between; gap: 6px; margin-top: auto; padding: 4px 10px 10px; font-size: 12px; color: var(--muted); }
+.cmf-fig__meta b { color: var(--ink); white-space: nowrap; }
+@media (max-width: 640px) {
+  .cmf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cmf-series__title { font-size: 17px; }
+}
+
 /* ---------- Stats button (кубик с вопросом) + окно статистики ---------- */
 .stats-btn {
   flex-shrink: 0; margin-left: auto; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -199,6 +237,14 @@ img { display: block; }
 .tree__all { padding-left: 12px; }
 /* второй раздел дерева (мініфігурки) — под наборами, через разделитель */
 .tree__section + .tree__section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+/* ---------- CMF Guide: блок в боковой панели ---------- */
+.cmf-panel[hidden] { display: none; }
+.cmf-panel:not(.cmf-panel--open) .cmf-panel__body { display: none; }
+.cmf-panel__count { color: var(--yellow); font-size: 13px; margin-left: 4px; }
+.cmf-panel__body .tree__all { padding-left: 6px; }
+/* в гайде фильтры каталога (год, состояние) не действуют */
+.sidebar--cmf #years, .sidebar--cmf #condPanel { display: none; }
+
 /* ---------- Years ---------- */
 .years:empty { display: none; }
 .years__current { color: var(--yellow); text-transform: none; }

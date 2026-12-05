@@ -42,6 +42,7 @@
       partsNothing: 'Нічого не знайдено.', partId: 'Номер', qtyShort: 'шт.', availUnknown: 'Не вказано',
       filters: 'Фільтри', condition: 'Стан', showN: 'Показати {n}', resetAll: 'Скинути все',
       stats: 'Статистика колекції', statSets: 'Наборів', statPieces: 'Деталей у наборах', statFigsSeparate: 'Мініфігурок окремо', statFigsInSets: 'Мініфігурок у наборах', statFigsTotal: 'Мініфігурок разом', statValue: 'Вартість колекції', colSets: 'Набори', colFigs: 'Мініфігурки', colTotal: 'Разом', noPriceN: 'без ціни: {n}', statsNote: 'Сума цін з таблиці (колонки Price on BrickLink / BrickOwl), дані оновлюються разом із каталогом.',
+      cmfGuide: 'CMF Guide', cmfAll: 'Усі серії', cmfCollected: 'Зібрано {n} з {t}', cmfHave: 'Є', cmfMissing: 'Немає', cmfNotOwned: 'Немає в колекції', cmfEmpty: 'Гайд ще не заповнено.', cmfNone: 'Нічого не знайдено.', cmfFigs: ['фігурка', 'фігурки', 'фігурок'],
       allFigs: 'Усі мініфігурки', figNo: 'Мініфігурка №', figs: ['мініфігурка', 'мініфігурки', 'мініфігурок'], cond_used: 'Вживаний',
     },
     en: {
@@ -70,6 +71,7 @@
       partsNothing: 'Nothing found.', partId: 'Part', qtyShort: 'pcs', availUnknown: 'Not specified',
       filters: 'Filters', condition: 'Condition', showN: 'Show {n}', resetAll: 'Reset all',
       stats: 'Collection stats', statSets: 'Sets', statPieces: 'Pieces in sets', statFigsSeparate: 'Separate minifigures', statFigsInSets: 'Minifigures in sets', statFigsTotal: 'Minifigures total', statValue: 'Collection value', colSets: 'Sets', colFigs: 'Minifigures', colTotal: 'Total', noPriceN: 'no price: {n}', statsNote: 'Sum of prices from the sheet (Price on BrickLink / BrickOwl columns), updated together with the catalog.',
+      cmfGuide: 'CMF Guide', cmfAll: 'All series', cmfCollected: 'Collected {n} of {t}', cmfHave: 'Have', cmfMissing: 'Missing', cmfNotOwned: 'Not in the collection', cmfEmpty: 'The guide is empty yet.', cmfNone: 'Nothing found.', cmfFigs: ['figure', 'figures'],
       allFigs: 'All minifigures', figNo: 'Minifigure #', figs: ['minifigure', 'minifigures'], cond_used: 'Used',
     },
     ru: {
@@ -98,6 +100,7 @@
       partsNothing: 'Ничего не найдено.', partId: 'Номер', qtyShort: 'шт.', availUnknown: 'Не указано',
       filters: 'Фильтры', condition: 'Состояние', showN: 'Показать {n}', resetAll: 'Сбросить всё',
       stats: 'Статистика коллекции', statSets: 'Наборов', statPieces: 'Деталей в наборах', statFigsSeparate: 'Минифигурок отдельно', statFigsInSets: 'Минифигурок в наборах', statFigsTotal: 'Минифигурок всего', statValue: 'Стоимость коллекции', colSets: 'Наборы', colFigs: 'Минифигурки', colTotal: 'Итого', noPriceN: 'без цены: {n}', statsNote: 'Сумма цен из таблицы (колонки Price on BrickLink / BrickOwl), данные обновляются вместе с каталогом.',
+      cmfGuide: 'CMF Guide', cmfAll: 'Все серии', cmfCollected: 'Собрано {n} из {t}', cmfHave: 'Есть', cmfMissing: 'Нет', cmfNotOwned: 'Нет в коллекции', cmfEmpty: 'Гайд ещё не заполнен.', cmfNone: 'Ничего не найдено.', cmfFigs: ['фигурка', 'фигурки', 'фигурок'],
       allFigs: 'Все минифигурки', figNo: 'Минифигурка №', figs: ['минифигурка', 'минифигурки', 'минифигурок'], cond_used: 'Б/у',
     },
   };
@@ -112,7 +115,7 @@
     return s;
   };
   function plural(n, kind = 'set') {
-    const f = t(kind === 'fig' ? 'figs' : 'sets');
+    const f = t(kind === 'fig' ? 'figs' : kind === 'cmf' ? 'cmfFigs' : 'sets');
     if (f.length === 2) return n === 1 ? f[0] : f[1];
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return f[0];
@@ -166,6 +169,9 @@
     figs: [],       // минифигурки
     byUid: new Map(),
     figByUid: new Map(),
+    cmf: [],              // CMF Guide: все коллекционные фигурки по сериям
+    setById: new Map(),   // Set ID → набор (для перехода из гайда в карточку)
+    cmfFilter: '',        // '' | 'have' | 'missing'
     tree: null,     // { set, fig }
     listKind: '',   // какой раздел сейчас в списке: 'set' | 'fig'
     listCat: '',
@@ -365,21 +371,46 @@
     return root;
   }
 
+  // CMF Guide: строки листа «CMF Guide» (ID — номер BrickLink, напр. col01-1)
+  function toCmf(data) {
+    if (!data) return [];
+    const h = (data.header || []).map(norm);
+    const col = (n) => h.indexOf(n);
+    const c = { id: col('id'), have: col('do i have it?'), name: col('name'), series: col('series'), photo: col('photo'),
+      year: col('creation date'), blLink: col('link to bricklink'), blPrice: col('price on bricklink'),
+      boLink: col('link to brickowl'), boPrice: col('price on brickowl') };
+    const g = (r, k) => (c[k] >= 0 ? String(r[c[k]] ?? '').trim() : '');
+    return (data.rows || []).map((r, i) => ({
+      i, id: g(r, 'id'), name: g(r, 'name'), series: g(r, 'series') || '—',
+      have: /^(yes|да|так|є|true|1|\+)$/i.test(g(r, 'have')),
+      photo: isUrl(g(r, 'photo')) ? g(r, 'photo') : '',
+      year: g(r, 'year'),
+      blLink: isUrl(g(r, 'blLink')) ? g(r, 'blLink') : '', blPrice: num(g(r, 'blPrice')),
+      boLink: isUrl(g(r, 'boLink')) ? g(r, 'boLink') : '', boPrice: num(g(r, 'boPrice')),
+    })).filter((f) => f.id || f.name);
+  }
+  const cmfSeriesList = () => {
+    const m = new Map();
+    state.cmf.forEach((f) => { if (!m.has(f.series)) m.set(f.series, []); m.get(f.series).push(f); });
+    return [...m.entries()];
+  };
+
   async function load({ silent = false } = {}) {
     if (state.loading) return;
     state.loading = true;
     renderSync('updating');
     try {
-      let rows, figRows = [];
+      let rows, figRows = [], cmfData = null;
       if (hasApi()) {
         let data;
         try { data = await fetchApi(); } catch (e) { console.warn(e); data = await fetchApiJsonp(); }
         rows = [data.header, ...data.rows];
         if (data.minifigs && data.minifigs.rows) figRows = [data.minifigs.header, ...data.minifigs.rows];
+        if (data.cmf && data.cmf.rows) cmfData = data.cmf;
       } else {
         try { rows = await fetchCsv(); } catch (e) { rows = await fetchJsonp(); }
       }
-      const signature = JSON.stringify([rows, figRows]);
+      const signature = JSON.stringify([rows, figRows, cmfData]);
       state.loadedAt = Date.now();
       if (signature !== state.signature) {
         const items = toItems(rows, 'set');
@@ -389,8 +420,11 @@
         state.figs = figs;
         state.byUid = new Map(items.map((it) => [it.uid, it]));
         state.figByUid = new Map(figs.map((it) => [it.uid, it]));
+        state.setById = new Map(items.map((it) => [norm(it.id), it]));
+        state.cmf = toCmf(cmfData);
         state.tree = { set: buildTree(items), fig: buildTree(figs) };
         renderTree();
+        renderCmfPanel();
         route({ keepScroll: silent, refresh: true, data: true });
         if (statsOpen()) renderStats();
       }
@@ -426,6 +460,7 @@
       return { view: 'set', uid: rest };
     }
     if (h.startsWith('fig/')) return { view: 'fig', uid: h.slice(4) };
+    if (h === 'cmf' || h.startsWith('cmf/')) return { view: 'cmf', series: h.startsWith('cmf/') ? h.slice(4) : '' };
     if (h === 'figs' || h.startsWith('figs/')) {
       return { view: 'list', kind: 'fig', cat: h.startsWith('figs/c/') ? h.slice(7) : '' };
     }
@@ -438,6 +473,7 @@
   const figHref = (uid) => '#/fig/' + encodeURIComponent(uid);
   const itemHref = (it) => (it.kind === 'fig' ? figHref(it.uid) : setHref(it.uid));
   const allLabel = (kind) => t(kind === 'fig' ? 'allFigs' : 'allSets');
+  const cmfHref = (series) => '#/cmf' + (series ? '/' + encodeURIComponent(series) : '');
   const partsHref = (uid) => '#/set/' + encodeURIComponent(uid) + '/parts';
 
   let lastListHash = '#/';
@@ -446,7 +482,7 @@
   let listScrollY = 0;   // последняя позиция прокрутки на странице списка
 
   window.addEventListener('scroll', () => {
-    if (prevView === 'list') listScrollY = window.scrollY;
+    if (prevView === 'list' || prevView === 'cmf') listScrollY = window.scrollY;
     toTopEl.classList.toggle('show', window.scrollY > 500);
   }, { passive: true });
 
@@ -457,7 +493,7 @@
       const it = state.byUid.get(r.uid);
       if (it) {
         if (data && prevView === 'parts') return; // фоновое обновление каталога не сбрасывает страницу деталей
-        if (prevView === 'list') scrollMemo[lastListHash] = listScrollY;
+        if (prevView === 'list' || prevView === 'cmf') scrollMemo[lastListHash] = listScrollY;
         renderParts(it, keepScroll);
         markActive('set', it.catPath.join(' > '), true);
         prevView = 'parts';
@@ -467,16 +503,27 @@
     if (r.view === 'set' || r.view === 'fig') {
       const it = (r.view === 'fig' ? state.figByUid : state.byUid).get(r.uid);
       if (it) {
-        if (prevView === 'list') scrollMemo[lastListHash] = listScrollY;
+        if (prevView === 'list' || prevView === 'cmf') scrollMemo[lastListHash] = listScrollY;
         renderProduct(it, keepScroll);
         markActive(it.kind, it.catPath.join(' > '), true);
         prevView = r.view;
         return;
       }
     }
-    const kind = r.kind || 'set';
     const hash = location.hash || '#/';
     const restore = !refresh && (prevView === 'set' || prevView === 'fig') && scrollMemo[hash] != null;
+    sidebar.classList.toggle('sidebar--cmf', r.view === 'cmf');
+    if (r.view === 'cmf') {
+      lastListHash = hash;
+      renderCmf(r.series, keepScroll || restore);
+      markActive('', '__none__', false);
+      markCmfActive(r.series);
+      if (restore) { const y = scrollMemo[hash]; window.scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' })); listScrollY = y; }
+      prevView = 'cmf';
+      return;
+    }
+    markCmfActive(null);
+    const kind = r.kind || 'set';
     lastListHash = hash;
     renderList(kind, r.cat || '', keepScroll || restore);
     markActive(kind, r.cat || '', true);
@@ -726,6 +773,101 @@
     if (!keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  /* ---------- CMF Guide (коллекционные минифигурки по сериям) ---------- */
+  const cmfPanelEl = $('#cmfPanel');
+
+  function renderCmfPanel() {
+    cmfPanelEl.hidden = !state.cmf.length;
+    if (!state.cmf.length) { cmfPanelEl.innerHTML = ''; return; }
+    const open = !state.collapsed.cmf;
+    const have = state.cmf.filter((f) => f.have).length;
+    cmfPanelEl.classList.toggle('cmf-panel--open', open);
+    cmfPanelEl.innerHTML = `
+      <div class="panel__head">
+        <button type="button" class="block-toggle" id="cmfToggle" aria-expanded="${open}">
+          <h2>${esc(t('cmfGuide'))} <span class="cmf-panel__count">${have}/${state.cmf.length}</span></h2>${CHEV}
+        </button>
+      </div>
+      <nav class="tree cmf-panel__body">
+        <ul>
+          <li><div class="tree__row tree__all"><a class="tree__link" href="${cmfHref('')}" data-cmf=""><span>${esc(t('cmfAll'))}</span><span class="tree__count">${have}/${state.cmf.length}</span></a></div></li>
+          ${cmfSeriesList().map(([s, list]) => `<li><div class="tree__row tree__all"><a class="tree__link" href="${cmfHref(s)}" data-cmf="${esc(s)}"><span>${esc(s)}</span><span class="tree__count">${list.filter((f) => f.have).length}/${list.length}</span></a></div></li>`).join('')}
+        </ul>
+      </nav>`;
+    const r = parseHash();
+    markCmfActive(r.view === 'cmf' ? r.series : null);
+  }
+  function markCmfActive(series) {
+    cmfPanelEl.querySelectorAll('.tree__link.active').forEach((a) => a.classList.remove('active'));
+    if (series == null) return;
+    const a = [...cmfPanelEl.querySelectorAll('[data-cmf]')].find((x) => x.dataset.cmf === series);
+    if (a) a.classList.add('active');
+  }
+  cmfPanelEl.addEventListener('click', (e) => {
+    const tg = e.target.closest('#cmfToggle');
+    if (tg) {
+      const open = tg.getAttribute('aria-expanded') !== 'true';
+      setCollapsed('cmf', !open);
+      tg.setAttribute('aria-expanded', String(open));
+      cmfPanelEl.classList.toggle('cmf-panel--open', open);
+      return;
+    }
+    if (e.target.closest('[data-cmf]')) closeSidebar();
+  });
+
+  function cmfFigHtml(f) {
+    const set = state.setById.get(norm(f.id));
+    const price = f.blPrice ?? f.boPrice;
+    const cls = `cmf-fig ${f.have ? 'cmf-fig--have' : 'cmf-fig--off'}${set ? ' cmf-fig--link' : ''}`;
+    const inner = `
+      <div class="cmf-fig__img"><img src="${esc(f.photo || PLACEHOLDER)}" alt="${esc(f.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER}'"></div>
+      <div class="cmf-fig__name">${esc(f.name)}</div>
+      <div class="cmf-fig__meta"><span>${esc(f.id)}</span><b>${esc(money(price))}</b></div>`;
+    return set
+      ? `<a class="${cls}" href="${setHref(set.uid)}" title="${esc(f.name)}">${inner}</a>`
+      : `<div class="${cls}" title="${esc(f.name + (f.have ? '' : ' — ' + t('cmfNotOwned')))}">${inner}</div>`;
+  }
+
+  function renderCmf(series, keepScroll) {
+    if (!state.cmf.length) {
+      content.innerHTML = `<div class="empty">${esc(t('cmfEmpty'))}</div>`;
+      return;
+    }
+    const q = norm(state.query);
+    const all = cmfSeriesList().filter(([s]) => !series || s === series);
+    const scope = all.flatMap(([, l]) => l);
+    const byQuery = (f) => !q || q.split(/\s+/).every((w) => norm(`${f.id} ${f.name} ${f.series}`).includes(w));
+    const byFilter = (f) => !state.cmfFilter || (state.cmfFilter === 'have' ? f.have : !f.have);
+    const base = scope.filter(byQuery);
+    const have = scope.filter((f) => f.have).length;
+    const shown = base.filter(byFilter).length;
+    const chip = (key, label, n, cls) => `<button type="button" class="chip${cls ? ' chip--' + cls : ''}${state.cmfFilter === key ? ' active' : ''}" data-cmff="${key}">${esc(label)} <span>${n}</span></button>`;
+    content.innerHTML = `
+      <div class="toolbar">
+        <div>
+          <div class="crumbs">${series ? `<a href="${cmfHref('')}">${esc(t('cmfGuide'))}</a> › ${esc(series)}` : ''}</div>
+          <h1>${esc(series || t('cmfGuide'))}</h1>
+          <div class="toolbar__meta">${esc(t('cmfCollected', { n: have, t: scope.length }))} · ${shown} ${plural(shown, 'cmf')}${q ? esc(t('byQuery', { q: state.query })) : ''}</div>
+        </div>
+      </div>
+      <div class="filters">
+        ${chip('', t('all'), base.length, '')}
+        ${chip('have', '✓ ' + t('cmfHave'), base.filter((f) => f.have).length, 'new')}
+        ${chip('missing', t('cmfMissing'), base.filter((f) => !f.have).length, 'other')}
+      </div>
+      ${!series ? `<div class="cmf-index">${all.map(([s, l]) => `<a href="${cmfHref(s)}" class="cmf-index__item">${esc(s)} <span>${l.filter((f) => f.have).length}/${l.length}</span></a>`).join('')}</div>` : ''}
+      ${shown ? all.map(([s, l]) => {
+        const list = l.filter((f) => byQuery(f) && byFilter(f));
+        if (!list.length) return '';
+        return `<section class="cmf-series">
+          <h2 class="cmf-series__title">${series ? '' : `<a href="${cmfHref(s)}">${esc(s)}</a>`}<span class="cmf-series__meta">${l[0].year ? esc(l[0].year) + ' · ' : ''}${l.filter((f) => f.have).length}/${l.length}</span></h2>
+          <div class="cmf-grid">${list.map(cmfFigHtml).join('')}</div>
+        </section>`;
+      }).join('') : `<div class="empty">${esc(t('cmfNone'))}</div>`}`;
+    content.querySelectorAll('[data-cmff]').forEach((b) => b.addEventListener('click', () => { state.cmfFilter = b.dataset.cmff; renderCmf(series, true); }));
+    if (!keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   /* ---------- Drawer (мобильное окно фильтров) ---------- */
   const condPanelEl = $('#condPanel');
   const badgeEl = $('#filterBadge');
@@ -773,7 +915,7 @@
     const catPath = it.catPath.join(' > ');
 
     content.innerHTML = `
-      <a class="back" href="${esc(parseHashOf(lastListHash).kind === it.kind ? lastListHash : rootHref(it.kind))}">${esc(t('back'))}</a>
+      <a class="back" href="${esc(['cmf'].includes(parseHashOf(lastListHash).view) || parseHashOf(lastListHash).kind === it.kind ? lastListHash : rootHref(it.kind))}">${esc(t('back'))}</a>
       <article class="product product--${it.kind}">
         <div class="gallery">
           <div class="gallery__main">
@@ -1070,6 +1212,7 @@
     searchTimer = setTimeout(() => {
       state.query = searchEl.value.trim();
       const r = parseHash();
+      if (r.view === 'cmf') { renderCmf(r.series, true); return; }
       if (r.view !== 'list') { location.hash = lastListHash; return; }
       renderList(r.kind, r.cat || '', true);
     }, 120);
@@ -1125,6 +1268,7 @@
         ${stat(t('statFigsSeparate'), fmtInt(figs.length))}
         ${stat(t('statFigsInSets'), fmtInt(figsInSets))}
         ${stat(t('statFigsTotal'), fmtInt(figs.length + figsInSets), true)}
+        ${state.cmf.length ? stat(t('cmfGuide'), `${fmtInt(state.cmf.filter((f) => f.have).length)} / ${fmtInt(state.cmf.length)}`) : ''}
       </div>
       <div>
         <h3 class="section-title">${esc(t('statValue'))}</h3>
@@ -1175,6 +1319,7 @@
     store.set('lc-lang', lang);
     applyStaticTexts();
     renderTree();
+    renderCmfPanel();
     route({ keepScroll: true, refresh: true });
     renderSync(state.syncMsg || undefined);
     if (statsOpen()) renderStats();
