@@ -44,6 +44,7 @@
       stats: 'Статистика колекції', statSets: 'Наборів', statPieces: 'Деталей у наборах', statFigsSeparate: 'Мініфігурок окремо', statFigsInSets: 'Мініфігурок у наборах', statFigsTotal: 'Мініфігурок разом', statValue: 'Вартість колекції', colSets: 'Набори', colFigs: 'Мініфігурки', colTotal: 'Разом', noPriceN: 'без ціни: {n}', statsNote: 'Сума цін з таблиці (колонки Price on BrickLink / BrickOwl), дані оновлюються разом із каталогом.',
       cmfGuide: 'CMF Guide', cmfAll: 'Усі серії', cmfCollected: 'Зібрано {n} з {t}', cmfHave: 'Є', cmfMissing: 'Немає', cmfNotOwned: 'Немає в колекції', cmfEmpty: 'Гайд ще не заповнено.', cmfNone: 'Нічого не знайдено.', cmfFigs: ['фігурка', 'фігурки', 'фігурок'],
       cmfPopupTitle: 'Немає в колекції', cmfPopupText: 'Цієї фігурки немає у вашій колекції. Хочете переглянути її на BrickLink або BrickOwl?', cmfPopupHaveText: 'Фігурка позначена як «є», але її ще немає в списку наборів. Переглянути на BrickLink або BrickOwl?',
+      colCmf: 'CMF фігурки', statCmfTitle: 'CMF Guide', statCmfHave: 'Зібрано', statCmfSeries: 'Повних серій', statCmfOwnedValue: 'Вартість зібраних', statCmfMissingValue: 'Докупити решту', statCmfNote: 'Ціни з гайду — для нових фігурок; зібрані CMF уже входять у вартість колекції вище.',
       allFigs: 'Усі мініфігурки', figNo: 'Мініфігурка №', figs: ['мініфігурка', 'мініфігурки', 'мініфігурок'], cond_used: 'Вживаний',
     },
     en: {
@@ -74,6 +75,7 @@
       stats: 'Collection stats', statSets: 'Sets', statPieces: 'Pieces in sets', statFigsSeparate: 'Separate minifigures', statFigsInSets: 'Minifigures in sets', statFigsTotal: 'Minifigures total', statValue: 'Collection value', colSets: 'Sets', colFigs: 'Minifigures', colTotal: 'Total', noPriceN: 'no price: {n}', statsNote: 'Sum of prices from the sheet (Price on BrickLink / BrickOwl columns), updated together with the catalog.',
       cmfGuide: 'CMF Guide', cmfAll: 'All series', cmfCollected: 'Collected {n} of {t}', cmfHave: 'Have', cmfMissing: 'Missing', cmfNotOwned: 'Not in the collection', cmfEmpty: 'The guide is empty yet.', cmfNone: 'Nothing found.', cmfFigs: ['figure', 'figures'],
       cmfPopupTitle: 'Not in the collection', cmfPopupText: 'This figure is not in your collection. Want to look at it on BrickLink or BrickOwl?', cmfPopupHaveText: 'This figure is marked as owned but is not in the sets list yet. Look at it on BrickLink or BrickOwl?',
+      colCmf: 'CMF figures', statCmfTitle: 'CMF Guide', statCmfHave: 'Collected', statCmfSeries: 'Complete series', statCmfOwnedValue: 'Value of collected', statCmfMissingValue: 'To complete', statCmfNote: 'Guide prices are for new figures; collected CMF are already included in the collection value above.',
       allFigs: 'All minifigures', figNo: 'Minifigure #', figs: ['minifigure', 'minifigures'], cond_used: 'Used',
     },
     ru: {
@@ -104,6 +106,7 @@
       stats: 'Статистика коллекции', statSets: 'Наборов', statPieces: 'Деталей в наборах', statFigsSeparate: 'Минифигурок отдельно', statFigsInSets: 'Минифигурок в наборах', statFigsTotal: 'Минифигурок всего', statValue: 'Стоимость коллекции', colSets: 'Наборы', colFigs: 'Минифигурки', colTotal: 'Итого', noPriceN: 'без цены: {n}', statsNote: 'Сумма цен из таблицы (колонки Price on BrickLink / BrickOwl), данные обновляются вместе с каталогом.',
       cmfGuide: 'CMF Guide', cmfAll: 'Все серии', cmfCollected: 'Собрано {n} из {t}', cmfHave: 'Есть', cmfMissing: 'Нет', cmfNotOwned: 'Нет в коллекции', cmfEmpty: 'Гайд ещё не заполнен.', cmfNone: 'Ничего не найдено.', cmfFigs: ['фигурка', 'фигурки', 'фигурок'],
       cmfPopupTitle: 'Нет в коллекции', cmfPopupText: 'Этой фигурки нет в вашей коллекции. Хотите посмотреть её на BrickLink или BrickOwl?', cmfPopupHaveText: 'Фигурка отмечена как «есть», но её ещё нет в списке наборов. Посмотреть на BrickLink или BrickOwl?',
+      colCmf: 'CMF фигурки', statCmfTitle: 'CMF Guide', statCmfHave: 'Собрано', statCmfSeries: 'Полных серий', statCmfOwnedValue: 'Стоимость собранных', statCmfMissingValue: 'Докупить остальное', statCmfNote: 'Цены из гайда — для новых фигурок; собранные CMF уже входят в стоимость коллекции выше.',
       allFigs: 'Все минифигурки', figNo: 'Минифигурка №', figs: ['минифигурка', 'минифигурки', 'минифигурок'], cond_used: 'Б/у',
     },
   };
@@ -1301,6 +1304,29 @@
       return `<td>${esc(money(sumBy(list, key)))}${n ? `<small>${esc(t('noPriceN', { n }))}</small>` : ''}</td>`;
     };
     const all = [...sets, ...figs];
+    // CMF: фигурки из гайда, заведённые в «Lego sets», показываем отдельной строкой
+    const cmfIds = new Set(state.cmf.map((f) => norm(f.id)));
+    const cmfSets = sets.filter((it) => cmfIds.has(norm(it.id)));
+    const plainSets = sets.filter((it) => !cmfIds.has(norm(it.id)));
+    const cmfHave = state.cmf.filter((f) => f.have), cmfMiss = state.cmf.filter((f) => !f.have);
+    const seriesDone = cmfSeriesList().filter(([, l]) => l.every((f) => f.have)).length;
+    const pct = state.cmf.length ? Math.round((cmfHave.length / state.cmf.length) * 100) : 0;
+    const cmfBlock = state.cmf.length ? `
+      <div>
+        <h3 class="section-title">${esc(t('statCmfTitle'))}</h3>
+        <div class="stats-grid">
+          ${stat(t('statCmfHave'), `${fmtInt(cmfHave.length)} / ${fmtInt(state.cmf.length)} (${pct}%)`, true)}
+          ${stat(t('statCmfSeries'), `${fmtInt(seriesDone)} / ${fmtInt(cmfSeriesList().length)}`)}
+        </div>
+        <table class="stats-table">
+          <thead><tr><th></th><th>BrickLink</th><th>BrickOwl</th></tr></thead>
+          <tbody>
+            <tr><td>${esc(t('statCmfOwnedValue'))}</td>${cell(cmfHave, 'blPrice')}${cell(cmfHave, 'boPrice')}</tr>
+            <tr><td>${esc(t('statCmfMissingValue'))}</td>${cell(cmfMiss, 'blPrice')}${cell(cmfMiss, 'boPrice')}</tr>
+          </tbody>
+        </table>
+        <p class="stats-note">${esc(t('statCmfNote'))}</p>
+      </div>` : '';
     statsBody.innerHTML = `
       <div class="stats-grid">
         ${stat(t('statSets'), fmtInt(sets.length))}
@@ -1308,20 +1334,21 @@
         ${stat(t('statFigsSeparate'), fmtInt(figs.length))}
         ${stat(t('statFigsInSets'), fmtInt(figsInSets))}
         ${stat(t('statFigsTotal'), fmtInt(figs.length + figsInSets), true)}
-        ${state.cmf.length ? stat(t('cmfGuide'), `${fmtInt(state.cmf.filter((f) => f.have).length)} / ${fmtInt(state.cmf.length)}`) : ''}
       </div>
       <div>
         <h3 class="section-title">${esc(t('statValue'))}</h3>
         <table class="stats-table">
           <thead><tr><th></th><th>BrickLink</th><th>BrickOwl</th></tr></thead>
           <tbody>
-            <tr><td>${esc(t('colSets'))}</td>${cell(sets, 'blPrice')}${cell(sets, 'boPrice')}</tr>
+            <tr><td>${esc(t('colSets'))}</td>${cell(plainSets, 'blPrice')}${cell(plainSets, 'boPrice')}</tr>
+            ${cmfSets.length ? `<tr><td>${esc(t('colCmf'))}</td>${cell(cmfSets, 'blPrice')}${cell(cmfSets, 'boPrice')}</tr>` : ''}
             <tr><td>${esc(t('colFigs'))}</td>${cell(figs, 'blPrice')}${cell(figs, 'boPrice')}</tr>
           </tbody>
           <tfoot><tr><td>${esc(t('colTotal'))}</td><td>${esc(money(sumBy(all, 'blPrice')))}</td><td>${esc(money(sumBy(all, 'boPrice')))}</td></tr></tfoot>
         </table>
       </div>
-      <p class="stats-note">${esc(t('statsNote'))}</p>`;
+      <p class="stats-note">${esc(t('statsNote'))}</p>
+      ${cmfBlock}`;
   }
   const statsOpen = () => !statsModal.hidden;
   function openStats() {
