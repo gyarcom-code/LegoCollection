@@ -62,7 +62,7 @@ description: Обновить цены BrickLink/BrickOwl в таблице Lego
 2. Если список деталей набора пуст — сначала заполнить его (раздел «Список деталей»), цену поставить как у `Used (complete)` и сказать пользователю отметить отсутствующие детали «Нет», после чего запустить скилл ещё раз.
 3. Если строк «Нет» нет — цена как у `Used (complete)`.
 4. Для каждой недостающей детали найти её **Used**-цену (6 мес., иначе текущие) на каждой площадке:
-   - BrickOwl: имя детали в Parts уже содержит цвет («LEGO Dark Bluish Gray Brick 1 x 2») — поиск `/search/catalog?query=<Part ID>`, выбрать результат с тем же цветом/именем, цена через `/ajax/price/<itemId>` (как для наборов).
+   - BrickOwl: имя детали в Parts уже содержит цвет («LEGO Dark Bluish Gray Brick 1 x 2») — поиск `/search/catalog?query=<Part ID>`, выбрать результат с тем же цветом/именем, цена через `/xhr/catalog/price/<itemId>` (как для наборов).
    - BrickLink: `catalogPG.asp?P=<Part ID>&ColorID=<BL color id>`; ID цвета — по имени цвета из таблицы https://www.bricklink.com/catalogColors.asp. Минифигурка из набора — `M=<id>`.
 5. Цена набора = Used-цена набора − Σ(цена детали × количество), не ниже 0, округлить до 2 знаков. В итоговом сообщении показать расчёт по каждому такому набору (комментарий в таблицу не писать).
 
@@ -79,7 +79,7 @@ description: Обновить цены BrickLink/BrickOwl в таблице Lego
 
 ### Как найти новые строки
 
-Читать лист через API сайта (`fetch(<URL веб-приложения>, {credentials:'omit'})` с вкладки сайта), а не через gviz: gviz при смешанных ID (числа + `col01-1`) молча теряет текстовые ID. Новая строка — есть ID, но пусто «Set Name» или «Main Photo». Коллекционные фигурки в «Lego sets» (ID `col…`, `char…`, `vidbm…`): ссылки и год берутся из «CMF Guide» по тому же ID, цены — по Condition строки (Used (Complete) → Used: средняя продаж 6 мес. на BrickLink `catalogPG.asp?S=<ID>` и BrickOwl `/ajax/price`, иначе текущие предложения), не копировать New из гайда, Category/Seria = `Collectible Minifigures > <Series из гайда>`, Minifigures in set = 1; название, детали и фото — со страницы BrickOwl (+ фото BrickLink `SN` последним в Photos ;); в «CMF Guide» поставить Do I have it? = Yes.
+Читать лист через API сайта (`fetch(<URL веб-приложения>, {credentials:'omit'})` с вкладки сайта), а не через gviz: gviz при смешанных ID (числа + `col01-1`) молча теряет текстовые ID. Новая строка — есть ID, но пусто «Set Name» или «Main Photo». Коллекционные фигурки в «Lego sets» (ID `col…`, `char…`, `vidbm…`): ссылки и год берутся из «CMF Guide» по тому же ID, цены — по Condition строки (Used (Complete) → Used: средняя продаж 6 мес. на BrickLink `catalogPG.asp?S=<ID>` и BrickOwl `/xhr/catalog/price`, иначе текущие предложения), не копировать New из гайда, Category/Seria = `Collectible Minifigures > <Series из гайда>`, Minifigures in set = 1; название, детали и фото — со страницы BrickOwl (+ фото BrickLink `SN` последним в Photos ;); в «CMF Guide» поставить Do I have it? = Yes.
 
 ## Источники данных и фото
 
