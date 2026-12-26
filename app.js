@@ -32,7 +32,7 @@
       back: '← До каталогу', setNo: 'Набір №', year: 'Рік', pieces: 'Деталей', minifigs: 'Чоловічків',
       conditionTitle: 'Стан', notSpecified: 'не вказано', completeness: 'Комплектація', instruction: 'Інструкція', box: 'Коробка',
       yes: 'є', no: 'немає', unknown: 'невідомо', prices: 'Ціна на майданчиках', noLink: 'немає посилання', noPrice: 'ціну не вказано',
-      pricesUpdated: 'Ціни оновлено:', comment: 'Коментар:',
+      pricesUpdated: 'Ціни оновлено:', comment: 'Коментар:', qtyTitle: 'Кількість',
       prevPhoto: 'Попереднє фото', nextPhoto: 'Наступне фото', fullscreen: 'Відкрити на весь екран', photoN: 'Фото {n}',
       scrollLeft: 'Прокрутити ліворуч', scrollRight: 'Прокрутити праворуч', viewPhoto: 'Перегляд фото', expand: 'Розгорнути',
       years: 'Рік випуску', allYears: 'Усі роки', yearNone: 'Без року', toTop: 'Нагору', filterCondAria: 'Фільтр за станом', lang: 'Мова',
@@ -63,7 +63,7 @@
       back: '← Back to catalog', setNo: 'Set #', year: 'Year', pieces: 'Pieces', minifigs: 'Minifigures',
       conditionTitle: 'Condition', notSpecified: 'not specified', completeness: 'Contents', instruction: 'Instructions', box: 'Box',
       yes: 'yes', no: 'no', unknown: 'unknown', prices: 'Marketplace prices', noLink: 'no link', noPrice: 'no price',
-      pricesUpdated: 'Prices updated:', comment: 'Comment:',
+      pricesUpdated: 'Prices updated:', comment: 'Comment:', qtyTitle: 'Quantity',
       prevPhoto: 'Previous photo', nextPhoto: 'Next photo', fullscreen: 'Open fullscreen', photoN: 'Photo {n}',
       scrollLeft: 'Scroll left', scrollRight: 'Scroll right', viewPhoto: 'Photo viewer', expand: 'Expand',
       years: 'Release year', allYears: 'All years', yearNone: 'No year', toTop: 'Back to top', filterCondAria: 'Filter by condition', lang: 'Language',
@@ -94,7 +94,7 @@
       back: '← К каталогу', setNo: 'Набор №', year: 'Год', pieces: 'Деталей', minifigs: 'Человечков',
       conditionTitle: 'Состояние', notSpecified: 'не указано', completeness: 'Комплектация', instruction: 'Инструкция', box: 'Коробка',
       yes: 'есть', no: 'нет', unknown: 'неизвестно', prices: 'Цена на площадках', noLink: 'нет ссылки', noPrice: 'цена не указана',
-      pricesUpdated: 'Цены обновлены:', comment: 'Комментарий:',
+      pricesUpdated: 'Цены обновлены:', comment: 'Комментарий:', qtyTitle: 'Количество',
       prevPhoto: 'Предыдущее фото', nextPhoto: 'Следующее фото', fullscreen: 'Открыть на весь экран', photoN: 'Фото {n}',
       scrollLeft: 'Прокрутить влево', scrollRight: 'Прокрутить вправо', viewPhoto: 'Просмотр фото', expand: 'Развернуть',
       years: 'Год выпуска', allYears: 'Все годы', yearNone: 'Без года', toTop: 'Наверх', filterCondAria: 'Фильтр по состоянию', lang: 'Язык',
@@ -357,7 +357,38 @@
         search: norm(`${id} ${name} ${catPath.join(' ')}`),
       });
     });
-    return items;
+    return groupCopies(items);
+  }
+
+  // Одинаковые позиции (тот же ID и то же состояние) показываем одной карточкой с количеством.
+  // Комментарии всех экземпляров собираем по строкам; разные состояния остаются отдельными карточками.
+  function groupCopies(items) {
+    const groups = new Map();
+    const out = [];
+    items.forEach((it) => {
+      const key = it.kind + '|' + norm(it.id) + '|' + norm(it.condition);
+      const g = groups.get(key);
+      if (!g) {
+        it.qty = 1;
+        it.comments = it.comment ? [it.comment] : [];
+        groups.set(key, it);
+        out.push(it);
+      } else {
+        g.qty += 1;
+        if (it.comment) g.comments.push(it.comment);
+        if (g.blPrice == null) g.blPrice = it.blPrice;
+        if (g.boPrice == null) g.boPrice = it.boPrice;
+        it.photos.forEach((ph) => { if (!g.photos.includes(ph)) g.photos.push(ph); });
+      }
+    });
+    const seen = {};
+    out.forEach((it) => {
+      it.comment = it.comments.join('\n');
+      const base = (it.id || 'set').replace(/[^\w-]/g, '') || 'set';
+      seen[base] = (seen[base] || 0) + 1;
+      it.uid = seen[base] > 1 ? `${base}-${seen[base]}` : base;
+    });
+    return out;
   }
 
   function buildTree(items) {
@@ -686,7 +717,7 @@
     return `<a class="card card--${it.kind}" href="${itemHref(it)}">
       <div class="card__img"><img src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER}'"></div>
       <div class="card__body">
-        <div class="card__num">${esc(it.id)}</div>
+        <div class="card__num">${esc(it.id)}${it.qty > 1 ? ` <span class="card__qty" title="${esc(t('qtyTitle'))}">× ${it.qty}</span>` : ''}</div>
         <div class="card__name">${esc(it.name)}</div>
         <div>${conditionBadge(it.condition)}</div>
         <div class="card__foot"><span class="card__year">${esc(it.year)}</span><span class="card__price">${esc(money(price))}</span></div>
@@ -999,6 +1030,7 @@
           <div>
             <h2 class="section-title">${esc(t('conditionTitle'))}</h2>
             ${conditionBadge(it.condition) || `<span class="updated">${esc(t('notSpecified'))}</span>`}
+            ${it.qty > 1 ? `<div class="qty-line"><b>${esc(t('qtyTitle'))}:</b> ${it.qty} ${esc(t('qtyShort'))}</div>` : ''}
           </div>
 
           ${isFig ? '' : `<div>
@@ -1018,7 +1050,7 @@
             ${it.updated ? `<p class="updated">${esc(t('pricesUpdated'))} <b>${esc(it.updated)}</b></p>` : ''}
           </div>
 
-          ${it.comment ? `<div class="comment"><b>${esc(t('comment'))}</b> ${esc(it.comment)}</div>` : ''}
+          ${it.comment ? `<div class="comment"><b>${esc(t('comment'))}</b>${it.comments.length > 1 ? '<br>' : ' '}${it.comments.map(esc).join('<br>')}</div>` : ''}
         </div>
       </article>`;
 
@@ -1302,10 +1334,12 @@
 
   function renderStats() {
     const sets = state.items, figs = state.figs;
-    const sumBy = (list, key) => list.reduce((s, it) => s + (it[key] ?? 0), 0);
-    const missing = (list, key) => list.filter((it) => it[key] == null).length;
-    const figsInSets = sets.reduce((s, it) => s + (num(it.minifigs) ?? 0), 0);
-    const pieces = sets.reduce((s, it) => s + (num(it.pcs) ?? 0), 0);
+    const q = (it) => it.qty || 1; // экземпляров в карточке
+    const sumBy = (list, key) => list.reduce((s, it) => s + (it[key] ?? 0) * q(it), 0);
+    const missing = (list, key) => list.reduce((s, it) => s + (it[key] == null ? q(it) : 0), 0);
+    const count = (list) => list.reduce((s, it) => s + q(it), 0);
+    const figsInSets = sets.reduce((s, it) => s + (num(it.minifigs) ?? 0) * q(it), 0);
+    const pieces = sets.reduce((s, it) => s + (num(it.pcs) ?? 0) * q(it), 0);
     const stat = (label, value, accent) => `<div class="stat${accent ? ' stat--accent' : ''}"><div class="stat__label">${esc(label)}</div><div class="stat__value">${esc(value)}</div></div>`;
     const cell = (list, key) => {
       const n = missing(list, key);
@@ -1337,11 +1371,11 @@
       </div>` : '';
     statsBody.innerHTML = `
       <div class="stats-grid">
-        ${stat(t('statSets'), fmtInt(sets.length))}
+        ${stat(t('statSets'), fmtInt(count(sets)))}
         ${stat(t('statPieces'), fmtInt(pieces))}
-        ${stat(t('statFigsSeparate'), fmtInt(figs.length))}
+        ${stat(t('statFigsSeparate'), fmtInt(count(figs)))}
         ${stat(t('statFigsInSets'), fmtInt(figsInSets))}
-        ${stat(t('statFigsTotal'), fmtInt(figs.length + figsInSets), true)}
+        ${stat(t('statFigsTotal'), fmtInt(count(figs) + figsInSets), true)}
       </div>
       <div>
         <h3 class="section-title">${esc(t('statValue'))}</h3>
