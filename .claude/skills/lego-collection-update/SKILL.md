@@ -94,7 +94,7 @@ description: Обновить цены BrickLink/BrickOwl в таблице Lego
 
 ### Список деталей нового набора (вкладка Parts)
 
-Если для Set ID нет строк в «Parts»: инвентарь BrickOwl `/catalog/<slug>/inventory` в виде **Grid** (сначала один раз открыть `?catalog_inventory_display=grid`, иначе вернётся таблица и 0 позиций). Разбор как в `tools/brickowl-parts.js`: `li.category-item`, имя `.category-item-name`, картинка `img`, `Qty: N`; запасные (`Qty: 0 + 1`) пропускать; Part ID — последнее число в скобках имени (regex `\(([^()]*\d[^()]*)\)\s*$`), иначе `data-boid`; Availability = «Да», Comment пусто. Строки дописывать в конец листа.
+Если для Set ID нет строк в «Parts»: инвентарь BrickOwl `/catalog/<slug>/inventory` в виде **Grid** (сначала один раз открыть `?catalog_inventory_display=grid`, иначе вернётся таблица и 0 позиций). Разбор как в `tools/brickowl-parts.js`: `li.category-item`, имя `.category-item-name`, картинка `img`, `Qty: N` — брать только из текстового узла внутри `.cat-item-bot` (сразу за ним идёт цена «0.17 ₴», и в textContent они склеиваются: «Qty: 10.17 ₴» = 1 шт.); проверка — сумма Quantity равна числу деталей набора; запасные (`Qty: 0 + 1`) пропускать, у «2 + 1» брать 2; Part ID — последнее число в скобках имени (regex `\(([^()]*\d[^()]*)\)\s*$`), иначе `data-boid`; Availability = «Да», Comment пусто. Строки дописывать в конец листа.
 
 ## Как собирать данные (окружение)
 
